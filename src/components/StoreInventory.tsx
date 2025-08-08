@@ -62,7 +62,6 @@ export default function StoreInventory({ inventory, onAddToCart, isConnected }: 
           <div className="flex gap-2 overflow-x-auto">
             {categories.map(category => {
               const Icon = category === 'all' ? Package : categoryIcons[category as keyof typeof categoryIcons]
-              const color = category === 'all' ? 'bg-gray-500' : categoryColors[category as keyof typeof categoryColors]
               
               return (
                 <button

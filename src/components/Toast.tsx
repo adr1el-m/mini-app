@@ -1,20 +1,19 @@
 import { useState, useEffect } from 'react'
 import { CheckCircle, XCircle, AlertCircle, X } from 'lucide-react'
 
-export type ToastType = 'success' | 'error' | 'warning' | 'info'
-
-interface ToastProps {
-  type: ToastType
-  message: string
+export interface ToastProps {
+  id: string
+  type: 'success' | 'error' | 'warning' | 'info'
+  title: string
+  message?: string
   duration?: number
-  onClose: () => void
 }
 
-const toastStyles = {
-  success: 'bg-green-500 border-green-400',
-  error: 'bg-red-500 border-red-400',
-  warning: 'bg-yellow-500 border-yellow-400',
-  info: 'bg-blue-500 border-blue-400'
+export interface ToastInput {
+  type: 'success' | 'error' | 'warning' | 'info'
+  title: string
+  message?: string
+  duration?: number
 }
 
 const toastIcons = {
@@ -24,51 +23,83 @@ const toastIcons = {
   info: AlertCircle
 }
 
-/**
- * Toast notification component
- */
-export default function Toast({ 
+const toastColors = {
+  success: 'bg-green-500',
+  error: 'bg-red-500',
+  warning: 'bg-yellow-500',
+  info: 'bg-blue-500'
+}
+
+interface ToastComponentProps extends ToastProps {
+  onClose: (id: string) => void
+}
+
+function ToastComponent({ 
+  id, 
   type, 
+  title, 
   message, 
   duration = 5000, 
   onClose 
-}: ToastProps) {
+}: ToastComponentProps) {
   const [isVisible, setIsVisible] = useState(true)
   const Icon = toastIcons[type]
+  const color = toastColors[type]
 
   useEffect(() => {
     const timer = setTimeout(() => {
       setIsVisible(false)
-      setTimeout(onClose, 300) // Wait for fade out animation
+      setTimeout(() => onClose(id), 300) // Allow animation to complete
     }, duration)
 
     return () => clearTimeout(timer)
-  }, [duration, onClose])
+  }, [duration, id, onClose])
+
+  if (!isVisible) return null
 
   return (
-    <div
-      className={`fixed top-4 right-4 z-50 transition-all duration-300 ${
-        isVisible ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-full'
-      }`}
-      role="alert"
-      aria-live="assertive"
-    >
-      <div className={`${toastStyles[type]} border rounded-lg p-4 shadow-lg max-w-sm`}>
+    <div className="fixed top-4 right-4 z-50 animate-slide-up">
+      <div className="card min-w-[320px] max-w-[400px] shadow-lg">
         <div className="flex items-start space-x-3">
-          <Icon className="w-5 h-5 text-white mt-0.5 flex-shrink-0" aria-hidden="true" />
-          <p className="text-white text-sm flex-1">{message}</p>
+          <div className={`w-6 h-6 ${color} rounded-full flex items-center justify-center flex-shrink-0 mt-0.5`}>
+            <Icon className="w-4 h-4 text-white" />
+          </div>
+          
+          <div className="flex-1 min-w-0">
+            <h4 className="text-white font-medium">{title}</h4>
+            {message && (
+              <p className="text-white/70 text-sm mt-1">{message}</p>
+            )}
+          </div>
+          
           <button
             onClick={() => {
               setIsVisible(false)
-              setTimeout(onClose, 300)
+              setTimeout(() => onClose(id), 300)
             }}
-            className="text-white/80 hover:text-white transition-colors"
-            aria-label="Close notification"
+            className="text-white/60 hover:text-white transition-colors flex-shrink-0"
           >
-            <X className="w-4 h-4" aria-hidden="true" />
+            <X className="w-4 h-4" />
           </button>
         </div>
       </div>
     </div>
   )
-} 
+}
+
+// Toast container to manage multiple toasts
+export function ToastContainer({ toasts, onClose }: { 
+  toasts: ToastProps[], 
+  onClose: (id: string) => void 
+}) {
+  return (
+    <div className="fixed top-4 right-4 z-50 space-y-2">
+      {toasts.map((toast) => (
+        <ToastComponent key={toast.id} {...toast} onClose={onClose} />
+      ))}
+    </div>
+  )
+}
+
+// Default export for backward compatibility
+export default ToastComponent 

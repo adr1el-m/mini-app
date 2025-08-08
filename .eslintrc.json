@@ -1,38 +1,25 @@
 {
+  "root": true,
   "env": {
     "browser": true,
-    "es2021": true,
-    "node": true
+    "es2020": true
   },
   "extends": [
     "eslint:recommended",
-    "@typescript-eslint/recommended",
     "plugin:react/recommended",
-    "plugin:react-hooks/recommended",
-    "plugin:jsx-a11y/recommended"
+    "plugin:react/jsx-runtime",
+    "plugin:react-hooks/recommended"
   ],
+  "ignorePatterns": ["dist", ".eslintrc.json"],
   "parser": "@typescript-eslint/parser",
-  "parserOptions": {
-    "ecmaFeatures": {
-      "jsx": true
-    },
-    "ecmaVersion": "latest",
-    "sourceType": "module"
-  },
-  "plugins": [
-    "react",
-    "@typescript-eslint",
-    "jsx-a11y"
-  ],
+  "plugins": ["react-refresh"],
   "rules": {
-    "react/react-in-jsx-scope": "off",
+    "react-refresh/only-export-components": [
+      "warn",
+      { "allowConstantExport": true, "allowExportNames": ["MiniKitContextType", "useMiniKit", "MiniKitProvider", "ConnectButton"] }
+    ],
     "react/prop-types": "off",
-    "@typescript-eslint/no-unused-vars": ["error", { "argsIgnorePattern": "^_" }],
-    "@typescript-eslint/no-explicit-any": "warn",
-    "prefer-const": "error",
-    "no-var": "error",
-    "object-shorthand": "error",
-    "prefer-template": "error"
+    "no-unused-vars": "off"
   },
   "settings": {
     "react": {

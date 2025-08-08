@@ -1,5 +1,6 @@
 import { Star, Trophy, Clock, Receipt, TrendingUp } from 'lucide-react'
 import { Purchase } from '../types'
+import { useMiniKit } from '../lib/minikit.tsx'
 
 interface LoyaltyDashboardProps {
   loyaltyPoints: number
@@ -20,7 +21,7 @@ export default function LoyaltyDashboard({
   isConnected 
 }: LoyaltyDashboardProps) {
   const { getLoyaltyTier } = useMiniKit()
-  const tier = getLoyaltyTier(loyaltyPoints)
+  const tier = getLoyaltyTier(loyaltyPoints) as keyof typeof tierInfo
   const formatTime = (timestamp: number) => {
     const now = Date.now()
     const diff = now - timestamp
@@ -34,9 +35,9 @@ export default function LoyaltyDashboard({
     return `${days}d ago`
   }
 
-  const nextTier = tier === 'platinum' ? null : 
+  const nextTier = (tier === 'platinum' ? null : 
     tier === 'bronze' ? 'silver' : 
-    tier === 'silver' ? 'gold' : 'platinum'
+    tier === 'silver' ? 'gold' : 'platinum') as keyof typeof tierInfo | null
 
   const pointsToNextTier = nextTier ? tierInfo[nextTier].minPoints - loyaltyPoints : 0
   const totalSpent = purchaseHistory.reduce((sum, purchase) => sum + purchase.total, 0)

@@ -55,10 +55,11 @@ export default function ShoppingCart({
         status: 'completed' as const
       }
       
-      addPurchase(purchase)
+            addPurchase(purchase)
       onClearCart()
       
-      alert(`Purchase successful! You earned ${pointsEarned} loyalty points! 🎉`)
+      // Show success message
+      alert(`🎉 Purchase successful! You earned ${pointsEarned} loyalty points!`)
     } catch (error) {
       alert('Transaction failed. Please try again.')
     } finally {

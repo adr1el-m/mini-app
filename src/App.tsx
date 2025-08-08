@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useCallback } from 'react'
 import { MiniKitProvider, useMiniKit } from './lib/minikit.tsx'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { WagmiProvider, createConfig, http } from 'wagmi'
@@ -9,6 +9,7 @@ import Header from './components/Header'
 import StoreInventory from './components/StoreInventory'
 import ShoppingCart from './components/ShoppingCart'
 import LoyaltyDashboard from './components/LoyaltyDashboard'
+import { ToastContainer, ToastProps, ToastInput } from './components/Toast'
 import type { StoreItem, CartItem, TabType } from './types'
 
 const queryClient = new QueryClient({
@@ -20,11 +21,18 @@ const queryClient = new QueryClient({
   },
 })
 
+const walletConnectProjectId = import.meta.env.VITE_WALLET_CONNECT_PROJECT_ID as string | undefined
+
+if (!walletConnectProjectId) {
+  // eslint-disable-next-line no-console
+  console.warn('VITE_WALLET_CONNECT_PROJECT_ID is not set. WalletConnect connector will be disabled.')
+}
+
 const config = createConfig({
   chains: [base],
   connectors: [
     injected(),
-    walletConnect({ projectId: 'your-project-id' }),
+    ...(walletConnectProjectId ? [walletConnect({ projectId: walletConnectProjectId })] : []),
   ],
   transports: {
     [base.id]: http(),
@@ -32,9 +40,19 @@ const config = createConfig({
 })
 
 function AppContent() {
-  const { isConnected, address, loyaltyPoints, purchaseHistory, calculatePoints } = useMiniKit()
+  const { isConnected, address, loyaltyPoints, purchaseHistory } = useMiniKit()
   const [cart, setCart] = useState<CartItem[]>([])
   const [activeTab, setActiveTab] = useState<TabType>('store')
+  const [toasts, setToasts] = useState<ToastProps[]>([])
+
+  const addToast = useCallback((toast: ToastInput) => {
+    const id = Date.now().toString()
+    setToasts(prev => [...prev, { ...toast, id }])
+  }, [])
+
+  const removeToast = useCallback((id: string) => {
+    setToasts(prev => prev.filter(toast => toast.id !== id))
+  }, [])
 
   // Sample store inventory with better data
   const inventory = useMemo<StoreItem[]>(() => [
@@ -134,18 +152,37 @@ function AppContent() {
     setCart(prev => {
       const existingItem = prev.find(cartItem => cartItem.id === item.id)
       if (existingItem) {
-        return prev.map(cartItem =>
+        const updatedCart = prev.map(cartItem =>
           cartItem.id === item.id
             ? { ...cartItem, quantity: cartItem.quantity + 1 }
             : cartItem
         )
+        addToast({
+          type: 'success',
+          title: 'Item Updated',
+          message: `${item.name} quantity increased to ${existingItem.quantity + 1}`
+        })
+        return updatedCart
       }
+      addToast({
+        type: 'success',
+        title: 'Item Added',
+        message: `${item.name} added to cart`
+      })
       return [...prev, { ...item, quantity: 1 }]
     })
   }
 
   const removeFromCart = (itemId: string) => {
-    setCart(prev => prev.filter(item => item.id !== itemId))
+    const item = cart.find(cartItem => cartItem.id === itemId)
+    setCart(prev => prev.filter(cartItem => cartItem.id !== itemId))
+    if (item) {
+      addToast({
+        type: 'info',
+        title: 'Item Removed',
+        message: `${item.name} removed from cart`
+      })
+    }
   }
 
   const updateQuantity = (itemId: string, quantity: number) => {
@@ -161,6 +198,11 @@ function AppContent() {
 
   const clearCart = () => {
     setCart([])
+    addToast({
+      type: 'warning',
+      title: 'Cart Cleared',
+      message: 'All items removed from cart'
+    })
   }
 
   const cartTotal = useMemo(() => 
@@ -214,6 +256,9 @@ function AppContent() {
             />
           )}
         </main>
+
+        {/* Toast Notifications */}
+        <ToastContainer toasts={toasts} onClose={removeToast} />
       </div>
     </div>
   )

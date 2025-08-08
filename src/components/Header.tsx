@@ -1,4 +1,3 @@
-import { useMiniKit } from '../lib/minikit.tsx'
 import { ConnectButton } from '../lib/minikit.tsx'
 import { Store, ShoppingCart, Star, Wallet } from 'lucide-react'
 import type { TabType } from '../types'

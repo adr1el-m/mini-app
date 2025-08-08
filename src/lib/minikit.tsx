@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, ReactNode, useCallback } from 'react'
-import type { StoreItem, Purchase, CartItem, WalletState, ApiResponse } from '../types'
+import type { Purchase, WalletState, ApiResponse } from '../types'
 
 /**
  * MiniKit context interface for the sari-sari store application
@@ -131,7 +131,7 @@ export function MiniKitProvider({ children }: MiniKitProviderProps) {
  * Connect button component with loading state and error handling
  */
 export function ConnectButton() {
-  const { isConnected, address, connect, disconnect } = useMiniKit()
+  const { isConnected, connect, disconnect } = useMiniKit()
   const [isLoading, setIsLoading] = useState(false)
 
   const handleConnect = async () => {

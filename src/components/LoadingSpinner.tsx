@@ -2,17 +2,14 @@ import { Loader2 } from 'lucide-react'
 
 interface LoadingSpinnerProps {
   size?: 'sm' | 'md' | 'lg'
-  className?: string
   text?: string
+  className?: string
 }
 
-/**
- * Reusable loading spinner component
- */
 export default function LoadingSpinner({ 
   size = 'md', 
-  className = '', 
-  text 
+  text, 
+  className = '' 
 }: LoadingSpinnerProps) {
   const sizeClasses = {
     sm: 'w-4 h-4',
@@ -22,10 +19,7 @@ export default function LoadingSpinner({
 
   return (
     <div className={`flex items-center justify-center space-x-2 ${className}`}>
-      <Loader2 
-        className={`${sizeClasses[size]} animate-spin text-white`} 
-        aria-hidden="true"
-      />
+      <Loader2 className={`${sizeClasses[size]} animate-spin text-white`} />
       {text && (
         <span className="text-white/80 text-sm">{text}</span>
       )}
