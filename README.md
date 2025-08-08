@@ -279,7 +279,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 🎓 University Representation
 
-**Student**: Adriel Magalona 
+**Student**: Adriel Magalona
 **University**: Polytechnic Univerity of the Philippines  
 **Challenge**: Campus Mini App Challenge 2025  
 **Submission Date**: August 8, 2025
