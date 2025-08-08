@@ -279,10 +279,10 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 🎓 University Representation
 
-**Student/Alumni**: [Your Name]  
-**University**: [Your University Name]  
+**Student**: Adriel Magalona 
+**University**: Polytechnic Univerity of the Philippines  
 **Challenge**: Campus Mini App Challenge 2025  
-**Submission Date**: [Date]  
+**Submission Date**: August 8, 2025
 **Repository**: https://github.com/adr1el-m/mini-app
 
 ---
